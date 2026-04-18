@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Reproduction for shadcn/ui with `tailwind.cssVariables: false` setting
 
-## Getting Started
+The repo demonstrates that usage of `tailwind.cssVariables: false` setting in
+`components.json` is broken, causing scaffolded components to use classes that
+look like:
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+bg-oklch(0.205 0 0) text-oklch(0.985 0 0)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+instead of:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+bg-neutral-100 text-neutral-900
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Steps to reproduce
 
-## Learn More
+This repo was made by running the following commands:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+pnpm create next-app
+pnpm dlx shadcn@latest init --no-css-variables
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+You can look at the generated source for [`components/ui/button.tsx`] to see
+the issue.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+[`components/ui/button.tsx`]: ./components/ui/button.tsx
 
-## Deploy on Vercel
+## No workaround
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Unfortunately, there is no workaround for this issue. Not even rolling back to
+an older version of `shadcn/ui` works, as the issue is caused by a change in
+the default repository used by `shadcn/ui` to scaffold components.
